@@ -1,4 +1,4 @@
-import { SMA } from 'technicalindicators';
+import { sma } from 'ta-lib/js';
 import type { Candle, Signal, StrategyParams, MarketType } from '../types.js';
 import type { Strategy } from './types.js';
 
@@ -21,8 +21,8 @@ export const maCrossover: Strategy = {
     }
 
     const closes = candles.map((c) => c.close);
-    const shortMA = SMA.calculate({ period: shortPeriod, values: closes });
-    const longMA = SMA.calculate({ period: longPeriod, values: closes });
+    const shortMA = sma(closes, { timePeriod: shortPeriod }).values;
+    const longMA = sma(closes, { timePeriod: longPeriod }).values;
 
     const currentShort = shortMA[shortMA.length - 1];
     const prevShort = shortMA[shortMA.length - 2];

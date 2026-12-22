@@ -15,7 +15,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "repository": {
     "type": "git",
@@ -48,7 +48,7 @@
     "demo": "npm run build && node examples/backtest-demo.mjs"
   },
   "dependencies": {
-    "technicalindicators": "^3.1.0"
+    "ta-lib": "^0.8.4"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

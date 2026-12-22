@@ -36,4 +36,19 @@ describe('RSI Strategy', () => {
     const signal = rsiStrategy.analyze(makeCandles([100, 101]), rsiStrategy.defaultParams, 'ETH/USDT', 'spot');
     expect(signal.action).toBe('hold');
   });
+
+  it('returns hold when the price does not change', () => {
+    const signal = rsiStrategy.analyze(makeCandles(Array(100).fill(1.23)), rsiStrategy.defaultParams, 'ETH/USDT', 'spot');
+    expect(signal.action).toBe('hold');
+    expect(signal.confidence).toBe(0);
+  });
+
+  it('returns hold when RSI is below the limit by less than 0.005', () => {
+    // RSI = 100 * 1836 / (1836 + 787) = 69.9962, from the sums of the gains and losses.
+    const prices = [
+      2972.7, 2987.6, 2971.2, 2998.3, 2981.0, 3009.2, 3018.9, 3023.5, 3006.4, 3025.8, 3049.6, 3053.3, 3077.2, 3105.5, 3077.6,
+    ];
+    const signal = rsiStrategy.analyze(makeCandles(prices), rsiStrategy.defaultParams, 'ETH/USDT', 'spot');
+    expect(signal.action).toBe('hold');
+  });
 });

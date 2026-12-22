@@ -27,4 +27,15 @@ describe('MACD Strategy', () => {
     const signal = macdStrategy.analyze(makeCandles([100, 101, 102, 103, 104]), macdStrategy.defaultParams, 'BTC/USDT', 'futures');
     expect(signal.action).toBe('hold');
   });
+
+  it('starts the fast and slow averages at the same candle', () => {
+    // 35 candles are the minimum for the default parameters, so the start of the averages decides the signal.
+    const closes = [
+      101, 103, 103, 101, 100, 100, 101, 101, 103, 102, 103, 103, 105, 106, 107, 108, 108, 108,
+      109, 108, 107, 109, 107, 108, 108, 107, 107, 109, 109, 107, 109, 110, 111, 113, 114,
+    ];
+    const signal = macdStrategy.analyze(makeCandles(closes), macdStrategy.defaultParams, 'BTC/USDT', 'futures');
+    expect(signal.action).toBe('buy');
+    expect(signal.confidence).toBeCloseTo(0.4799, 4);
+  });
 });

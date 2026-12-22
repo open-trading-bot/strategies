@@ -1,4 +1,4 @@
-import { MACD } from 'technicalindicators';
+import { macd } from 'ta-lib/js';
 import type { Candle, Signal, StrategyParams, MarketType } from '../types.js';
 import type { Strategy } from './types.js';
 
@@ -15,12 +15,14 @@ export const macdStrategy: Strategy = {
     const base = { symbol, strategy: 'macd', price: candles.at(-1)?.close ?? 0, timestamp: Date.now(), marketType };
     if (candles.length < slowPeriod + signalPeriod) return { ...base, action: 'hold', confidence: 0 };
     const closes = candles.map((c) => c.close);
-    const macdValues = MACD.calculate({ values: closes, fastPeriod, slowPeriod, signalPeriod, SimpleMAOscillator: false, SimpleMASignal: false });
-    const current = macdValues.at(-1);
-    const prev = macdValues.at(-2);
-    if (!current?.MACD || !current?.signal || !prev?.MACD || !prev?.signal) return { ...base, action: 'hold', confidence: 0 };
-    const currentHistogram = current.MACD - current.signal;
-    const prevHistogram = prev.MACD - prev.signal;
+    const { outMacd, outMacdSignal } = macd(closes, { fastPeriod, slowPeriod, signalPeriod });
+    const currentMacd = outMacd.at(-1);
+    const currentSignal = outMacdSignal.at(-1);
+    const prevMacd = outMacd.at(-2);
+    const prevSignal = outMacdSignal.at(-2);
+    if (!currentMacd || !currentSignal || !prevMacd || !prevSignal) return { ...base, action: 'hold', confidence: 0 };
+    const currentHistogram = currentMacd - currentSignal;
+    const prevHistogram = prevMacd - prevSignal;
     // Histogram as percentage of price — typical values are 0-0.5%
     // Map 0-0.3% → 0.3-0.9 confidence, capped at 1.0
     const histPct = Math.abs(currentHistogram) / base.price * 100;
