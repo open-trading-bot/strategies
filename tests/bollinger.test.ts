@@ -26,6 +26,13 @@ describe('Bollinger Bands Strategy', () => {
     expect(signal.action).toBe('hold');
   });
 
+  it('returns hold when the price does not change after a move', () => {
+    // The deviation of 20 equal closes is 0. A rounding error in it gives a false signal at one deviation.
+    const closes = [0.4, ...(Array(20).fill(0.3) as number[])];
+    const signal = bollingerStrategy.analyze(makeCandles(closes), { period: 20, stdDev: 1 }, 'SOL/USDT', 'spot');
+    expect(signal.action).toBe('hold');
+  });
+
   it('returns hold with insufficient data', () => {
     const signal = bollingerStrategy.analyze(makeCandles([100, 101, 102]), bollingerStrategy.defaultParams, 'SOL/USDT', 'spot');
     expect(signal.action).toBe('hold');

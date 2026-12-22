@@ -1,4 +1,4 @@
-import { RSI } from 'technicalindicators';
+import { rsi } from 'ta-lib/js';
 import type { Candle, Signal, StrategyParams, MarketType } from '../types.js';
 import type { Strategy } from './types.js';
 
@@ -15,8 +15,7 @@ export const rsiStrategy: Strategy = {
     const base = { symbol, strategy: 'rsi', price: candles.at(-1)?.close ?? 0, timestamp: Date.now(), marketType };
     if (candles.length < period + 1) return { ...base, action: 'hold', confidence: 0 };
     const closes = candles.map((c) => c.close);
-    const rsiValues = RSI.calculate({ period, values: closes });
-    const current = rsiValues.at(-1);
+    const current = rsi(closes, { timePeriod: period }).values.at(-1);
     if (current === undefined) return { ...base, action: 'hold', confidence: 0 };
     // RSI distance into oversold/overbought zone → 0.4-1.0 confidence
     // e.g. RSI=25 with oversold=30: (30-25)/30 = 0.17 → 0.4 + 0.17*3.5 = 1.0
